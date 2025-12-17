@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NOT OUR TYPES</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #000;
+      color: #00ff66;
+      font-family: Consolas, monospace;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: auto;
+    }
+
+    /* ---------- LOGIN ---------- */
+    #login {
+      width: 320px;
+      padding: 24px;
+      background: #020202;
+      box-shadow: 0 0 10px #00ff66, 0 0 20px #00ff66 inset;
+      position: relative;
+      transition: all 0.2s ease-in-out;
+      z-index: 10;
+    }
+    #login h2 { 
+      margin-bottom: 16px; text-align: center; color: #00ffaa;
+      text-shadow: 0 0 6px #00ff66, 0 0 12px #00ff66;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; margin-bottom: 6px; font-size: 14px; }
+    .field input {
+      width: 100%; padding: 8px; background: #000; border: 1px solid #00ff66;
+      color: #00ff66; outline: none;
+      box-shadow: 0 0 6px #00ff66;
+    }
+    #login button {
+      width: 100%; padding: 10px; background: #000; color: #00ff66;
+      border: 1px solid #00ff66; cursor: pointer;
+      box-shadow: 0 0 6px #00ff66, 0 0 12px #00ff66 inset;
+      transition: 0.2s;
+    }
+    #login button:hover {
+      box-shadow: 0 0 12px #00ff66, 0 0 20px #00ff66 inset;
+    }
+    #countdown, #attempts { 
+      position: absolute; left: 0; width: 100%;
+      text-align: center; color: gold; font-size: 14px; display: none;
+      text-shadow: 0 0 6px gold;
+    }
+    #countdown { bottom: 10px; }
+    #attempts { bottom: -8px; }
+    @keyframes glitch {
+      0% { background-color: #020202; transform: translate(0,0); }
+      20% { background-color: #ff0000; transform: translate(-2px,1px); }
+      40% { background-color: #020202; transform: translate(2px,-1px); }
+      60% { background-color: #ff0000; transform: translate(-1px,2px); }
+      80% { background-color: #020202; transform: translate(1px,-2px); }
+      100% { background-color: #020202; transform: translate(0,0); }
+    }
+    .glitch { animation: glitch 0.2s infinite; }
+
+    /* ---------- LOADING ---------- */
+    #loading {
+      display: none; width: 320px; border: 1px solid #00ff66; padding: 24px;
+      background: #020202; text-align: center; z-index: 10;
+    }
+    #barWrap { height: 10px; border: 1px solid #00ff66; margin: 16px 0; }
+    #bar { height: 100%; width: 0%; background: #00ff66; animation: flicker 0.15s infinite, glitchBar 0.2s infinite; }
+    @keyframes flicker { 0%{opacity:1} 50%{opacity:.5} 100%{opacity:1} }
+    @keyframes glitchBar { 0%{transform:translateX(0)} 25%{transform:translateX(-2px)} 50%{transform:translateX(2px)} 75%{transform:translateX(-1px)} 100%{transform:translateX(0)} }
+
+    /* ---------- SPLASH / CODE ENTRY ---------- */
+    #splash {
+      display: none; position: fixed; inset: 0; background: #000;
+      align-items: center; justify-content: center; z-index: 999; overflow: hidden;
+    }
+    .staticTitle {
+      text-align: center; text-transform: uppercase;
+      font-size: clamp(28px, 7vw, 84px); letter-spacing: 3px; font-weight: 700;
+      color: #ff0000; -webkit-text-stroke: 2px black;
+      text-shadow: 0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 20px #ff3333, 0 0 30px #ff3333, 0 0 40px #ff6666, 0 0 50px #ff6666;
+      position: relative; animation: neonFlicker 1.5s infinite;
+    }
+    @keyframes neonFlicker {
+      0%,19%,21%,23%,25%,54%,56%,100% {opacity:1;}
+      20%,22%,24%,55% {opacity:0.4;}
+    }
+    .goldBox { border:3px solid gold; padding:40px 60px; text-align:center; box-shadow: 0 0 10px gold, 0 0 20px gold inset; position: relative; }
+    .sub { margin-top:20px; font-size:18px; color:gold; letter-spacing:2px; text-shadow: 0 0 8px gold; position: relative; }
+    .codeInput { margin-top:22px; position: relative; }
+    .codeInput input {
+      width: 320px; max-width: 80vw; padding: 10px; background:#000; color:#00ff66;
+      border:1px solid gold; outline:none; font-size:16px; text-align:center; box-shadow:0 0 8px gold; position: relative;
+    }
+
+    /* ---------- TERMINAL ---------- */
+    #app { display: none; width: 90vw; max-width: 800px; }
+    #terminal { border: 1px solid #00ff66; padding: 15px; height: 420px; overflow-y: auto; background:#020202; }
+
+    /* ---------- SOCIAL ACTIVITIES ---------- */
+    #social { display: none; width: 90vw; max-width: 600px; text-align: center; color: #ff0066; }
+    #social h2 { font-size: clamp(24px,5vw,48px); color:#ff0000; text-shadow:0 0 8px #ff0000,0 0 20px #ff3399; margin-bottom: 20px; }
+    #social a {
+      display: block; margin: 12px 0; color:#00ffcc; font-size: 20px;
+      text-decoration: none; text-shadow: 0 0 5px #00ffcc,0 0 10px #00ffcc;
+      transition: 0.3s;
+    }
+    #social a:hover { color:#ff0; text-shadow:0 0 8px #ff0,0 0 15px #ff0; }
+
+    /* ---------- BACKGROUND NEON GRID ---------- */
+    #neonGrid { position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background: linear-gradient(#0f0 1px, transparent 1px),
+                  linear-gradient(90deg, #0f0 1px, transparent 1px);
+      background-size: 40px 40px; z-index: -1; animation: moveGrid 20s linear infinite; opacity:0.05; }
+    @keyframes moveGrid { 0% {background-position:0 0,0 0;} 100%{background-position:100px 100px,100px 100px;} }
+
+    /* ---------- RANDOM GLITCH FLASH ---------- */
+    @keyframes flash {0%{background-color:#000}50%{background-color:#ff0000}100%{background-color:#000}}
+    .glitchFlash { animation: flash 0.1s linear infinite; }
+
+    /* ---------- MATRIX FALLING CODE ---------- */
+    #matrixCanvas, #matrixCanvasSocial { position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+  </style>
+</head>
+<body>
+
+  <div id="neonGrid"></div>
+
+  <!-- LOGIN -->
+  <div id="login">
+    <h2>Secure Login</h2>
+    <div class="field"><label>Username</label><input id="user" type="text" autocomplete="off"></div>
+    <div class="field"><label>Password</label><input id="pass" type="password"></div>
+    <button id="loginBtn">ACCESS SYSTEM</button>
+    <div id="countdown"></div>
+    <div id="attempts"></div>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading">
+    <h2 style="color:#00ffaa;">Initializing System</h2>
+    <div id="barWrap"><div id="bar"></div></div>
+    <div style="font-size:13px; color:#ffaa00;">Loading modules…</div>
+  </div>
+
+  <!-- SPLASH / CODE ENTRY -->
+  <div id="splash">
+    <canvas id="matrixCanvas"></canvas>
+    <div class="goldBox">
+      <div class="staticTitle">DARSH'S FILES</div>
+      <div class="sub">your thug code</div>
+      <div class="codeInput">
+        <input id="userCode" type="text" placeholder="ENTER YOUR CODE" autocomplete="off" />
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMINAL -->
+  <div id="app"><div id="terminal"></div></div>
+
+  <!-- SOCIAL ACTIVITIES -->
+  <div id="social">
+    <canvas id="matrixCanvasSocial"></canvas>
+    <h2>Social Activities</h2>
+    <a href="https://www.instagram.com/daarsh_06?igsh=cjFnemZpMGs5YmI4&utm_source=qr" target="_blank">Instagram</a>
+    <a href="https://snapchat.com/t/EW3ekMxq" target="_blank">Snapchat</a>
+  </div>
+
+  <script>
+    const audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    function windowsCloseSound(){
+      const t=audioCtx.currentTime;
+      const o1=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o1.type='sine';o2.type='triangle';
+      o1.frequency.setValueAtTime(880,t);o1.frequency.exponentialRampToValueAtTime(220,t+0.6);
+      o2.frequency.setValueAtTime(660,t);o2.frequency.exponentialRampToValueAtTime(165,t+0.6);
+      g.gain.setValueAtTime(0.08,t);g.gain.exponentialRampToValueAtTime(0.0001,t+0.65);
+      o1.connect(g);o2.connect(g);g.connect(audioCtx.destination);o1.start();o2.start();o1.stop(t+0.65);o2.stop(t+0.65);
+    }
+    function resumeAudio(){ if(audioCtx.state==='suspended'){ audioCtx.resume(); } }
+
+    const login=document.getElementById('login');
+    const loading=document.getElementById('loading');
+    const splash=document.getElementById('splash');
+    const app=document.getElementById('app');
+    const social=document.getElementById('social');
+    const bar=document.getElementById('bar');
+    const countdown=document.getElementById('countdown');
+    const attemptsDisplay=document.getElementById('attempts');
+
+    let attemptsLeft=4;
+
+    document.getElementById('loginBtn').addEventListener('click',()=>{
+      resumeAudio();
+      const u=document.getElementById('user').value;
+      const p=document.getElementById('pass').value;
+      if(!u||!p){ alert('Please enter username and password'); return; }
+
+      if(u==='darshh' && p==='123456'){
+        login.style.display='none'; loading.style.display='block';
+        let progress=0;
+        const intervalMs=150;
+        const timer=setInterval(()=>{
+          progress++; bar.style.width=progress+'%';
+          if(progress>=100){ clearInterval(timer); loading.style.display='none'; splash.style.display='flex';
+            windowsCloseSound();
+            const codeInput=document.getElementById('userCode');
+            codeInput.focus();
+            codeInput.onkeydown=(e)=>{
+              if(e.key==='Enter'){
+                if(codeInput.value==='D4SH@'){
+                  splash.style.display='none';
+                  social.style.display='block';
+                } else {
+                  splash.style.display='none';
+                  app.style.display='block';
+                }
+              }
+            };
+          }
+        }, intervalMs);
+      } else {
+        attemptsLeft--;
+        attemptsDisplay.style.display='block';
+        attemptsDisplay.textContent=`Attempts left: ${attemptsLeft}`;
+        if(attemptsLeft>0){ alert(`Incorrect credentials! You have ${attemptsLeft} attempt(s) left.`); }
+        else{
+          document.getElementById('loginBtn').disabled=true;
+          document.getElementById('user').disabled=true;
+          document.getElementById('pass').disabled=true;
+          login.classList.add('glitch');
+          let timeLeft=10;
+          countdown.style.display='block';
+          countdown.textContent=`Please wait ${timeLeft} seconds`;
+          const freezeInterval=setInterval(()=>{
+            timeLeft--;
+            countdown.textContent=`Please wait ${timeLeft} seconds`;
+            if(timeLeft<=0){
+              clearInterval(freezeInterval);
+              attemptsLeft=4;
+              countdown.style.display='none';
+              attemptsDisplay.style.display='none';
+              document.getElementById('loginBtn').disabled=false;
+              document.getElementById('user').disabled=false;
+              document.getElementById('pass').disabled=false;
+              login.classList.remove('glitch');
+            }
+          },1000);
+        }
+      }
+    });
+
+    // MATRIX FALLING CODE
+    function createMatrix(canvasId){
+      const canvas=document.getElementById(canvasId);
+      const ctx=canvas.getContext('2d');
+      canvas.width=window.innerWidth; canvas.height=window.innerHeight;
+      const letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()*&^%".split("");
+      const fontSize=16;
+      const columns=Math.floor(canvas.width/fontSize);
+      const drops=Array(columns).fill(1);
+      setInterval(()=>{
+        ctx.fillStyle="rgba(0,0,0,0.05)";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.fillStyle="#0F0";
+        ctx.font=fontSize+"px monospace";
+        for(let i=0;i<drops.length;i++){
+          const text=letters[Math.floor(Math.random()*letters.length)];
+          ctx.fillText(text,i*fontSize,drops[i]*fontSize);
+          if(drops[i]*fontSize>canvas.height && Math.random()>0.975)drops[i]=0;
+          drops[i]++;
+        }
+      },50);
+    }
+    createMatrix('matrixCanvas');
+    createMatrix('matrixCanvasSocial');
+
+    // RANDOM GLITCH FLASH
+    const neonGrid=document.getElementById('neonGrid');
+    setInterval(()=>{ if(Math.random()<0.02) neonGrid.classList.add('glitchFlash'); else neonGrid.classList.remove('glitchFlash'); },100);
+  </script>
+</body>
+</html>
